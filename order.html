@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Place Order | Dhayalan Appalam — Madurai</title>
+  <meta name="description" content="Place your retail or wholesale order for fresh handmade Dhayalan Appalam varieties. View order summary and local browser order history.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg site-navbar fixed-top" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand-wrap" href="index.html">
+        <img src="images/front.jpeg" alt="Dhayalan Appalam emblem" class="navbar-brand-logo">
+        <div class="navbar-brand-text">
+          <span class="navbar-brand-title">DHAYALAN APPALAM</span>
+          <span class="navbar-brand-sub">Madurai • Since 2015</span>
+        </div>
+      </a>
+
+      <div class="d-flex align-items-center gap-2 order-lg-3">
+        <button type="button" class="cart-toggle-btn" data-open-cart aria-label="Open shopping basket">
+          <i class="bi bi-basket2-fill"></i>
+          <span class="d-none d-sm-inline">Basket</span>
+          <span class="cart-badge-count" data-cart-count>0</span>
+        </button>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse justify-content-center order-lg-2" id="mainNav">
+        <ul class="navbar-nav gap-1 gap-lg-2 my-2 my-lg-0">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="products.html">Products</a></li>
+          <li class="nav-item"><a class="nav-link active" href="order.html">Order</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Banner -->
+  <header class="page-banner">
+    <div class="container">
+      <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-2 fw-bold">Fast &amp; Simple Checkout</span>
+      <h1>Place Your Order</h1>
+      <p>Review your selected appalam packs, enter your delivery details, and get an instant order summary.</p>
+    </div>
+  </header>
+
+  <main class="section-pad pattern-surface">
+    <div class="container">
+      <div class="static-notice mb-4">
+        <i class="bi bi-info-circle-fill text-warning me-2"></i>
+        <strong>Static Hosting Notice:</strong> Orders submitted here are validated and saved immediately in your current browser's <code>localStorage</code> for your Order History below. When deployed on Netlify, the form also submits to <strong>Netlify Forms</strong> (no PHP or MySQL required). Automated email receipts require a backend or third-party email service.
+      </div>
+
+      <!-- Order Form & Summary -->
+      <div id="order-form-section" class="row g-4 align-items-start">
+        <div class="col-lg-7">
+          <div class="surface-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+              <h2 class="h3 fw-bold mb-0">Customer &amp; Delivery Details</h2>
+              <div class="btn-group" role="group" aria-label="Order source mode">
+                <button type="button" id="mode-single-btn" class="filter-pill-btn rounded-end-0">Quick Select</button>
+                <button type="button" id="mode-cart-btn" class="filter-pill-btn rounded-start-0">From Basket</button>
+              </div>
+            </div>
+
+            <form id="order-checkout-form" name="order" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+              <input type="hidden" name="form-name" value="order">
+              <p class="d-none">
+                <label>Don’t fill this out if you’re human: <input name="bot-field"></label>
+              </p>
+              <input type="hidden" name="ordered_items" id="netlify-order-items">
+              <input type="hidden" name="order_total" id="netlify-order-total">
+
+              <!-- Single Product Fields -->
+              <div id="single-product-fields" class="p-3 rounded-4 mb-4" style="background: var(--bg-warm); border: 1px solid var(--border-warm);">
+                <div class="fw-bold small text-danger text-uppercase mb-2">Product Selection</div>
+                <div class="row g-3">
+                  <div class="col-md-12">
+                    <label for="order-product" class="form-label-custom">Appalam Variety</label>
+                    <select id="order-product" name="product" class="form-select form-select-custom"></select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="order-weight" class="form-label-custom">Pack Size</label>
+                    <select id="order-weight" name="weight" class="form-select form-select-custom">
+                      <option value="Half KG">Half KG</option>
+                      <option value="1 KG">1 KG</option>
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="order-packets" class="form-label-custom">Number of Packets</label>
+                    <select id="order-packets" name="quantity" class="form-select form-select-custom">
+                      <option value="1">1 Packet</option>
+                      <option value="2">2 Packets</option>
+                      <option value="3">3 Packets</option>
+                      <option value="4">4 Packets</option>
+                      <option value="5">5 Packets</option>
+                      <option value="10">10 Packets (Bulk)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Customer Info -->
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="cust-name" class="form-label-custom">Customer Name *</label>
+                  <input type="text" id="cust-name" name="name" class="form-control form-control-custom" placeholder="e.g., Karthik Raja" required>
+                  <div id="cust-name-error" class="invalid-feedback-custom"></div>
+                </div>
+                <div class="col-md-6">
+                  <label for="cust-phone" class="form-label-custom">Phone Number *</label>
+                  <input type="tel" id="cust-phone" name="phone" class="form-control form-control-custom" placeholder="e.g., 9876543210" required>
+                  <div id="cust-phone-error" class="invalid-feedback-custom"></div>
+                </div>
+                <div class="col-12">
+                  <label for="cust-email" class="form-label-custom">Email Address *</label>
+                  <input type="email" id="cust-email" name="email" class="form-control form-control-custom" placeholder="e.g., name@example.com" required>
+                  <div id="cust-email-error" class="invalid-feedback-custom"></div>
+                </div>
+                <div class="col-12">
+                  <label for="cust-location" class="form-label-custom">Delivery Location / Address *</label>
+                  <input type="text" id="cust-location" name="location" class="form-control form-control-custom" placeholder="Street, Area, City (e.g., Madurai, Tamil Nadu)" required>
+                  <div id="cust-location-error" class="invalid-feedback-custom"></div>
+                </div>
+                <div class="col-12">
+                  <label for="cust-notes" class="form-label-custom">Order Notes (Optional)</label>
+                  <textarea id="cust-notes" name="notes" rows="2" class="form-control form-control-custom" placeholder="Wholesale enquiry, preferred delivery timing, or special request"></textarea>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-3 mt-4">
+                <button type="submit" class="btn-brand flex-grow-1">
+                  <i class="bi bi-check2-circle"></i> Confirm Order
+                </button>
+                <a href="products.html" class="btn-outline-brand">
+                  <i class="bi bi-arrow-left"></i> Back To Products
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <div class="col-lg-5">
+          <div class="surface-card sticky-lg-top" style="top: 96px;">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <h2 class="h4 fw-bold mb-0">Order Summary</h2>
+              <span class="badge text-bg-warning" id="order-summary-packets">0 Packets</span>
+            </div>
+
+            <div id="order-summary-items">
+              <!-- Populated by js/order.js -->
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2">
+              <span class="fw-bold fs-6">Estimated Total</span>
+              <span class="fs-3 fw-bold text-danger" id="order-summary-total">₹0</span>
+            </div>
+
+            <hr class="my-3">
+            <div class="small text-muted">
+              <p class="mb-1"><i class="bi bi-telephone-fill text-danger me-1"></i> Need bulk wholesale pricing? Call <strong>+91 9876543210</strong>.</p>
+              <p class="mb-0"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Freshly packed in Madurai, Tamil Nadu.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Confirmation Receipt (hidden until submit) -->
+      <div id="order-receipt-section" class="d-none">
+        <div class="surface-card mx-auto" style="max-width: 720px;">
+          <div class="text-center mb-4">
+            <div class="feature-icon mx-auto bg-success-subtle text-success border-success-subtle" style="width: 68px; height: 68px; font-size: 2rem;">
+              <i class="bi bi-patch-check-fill"></i>
+            </div>
+            <h2 class="h2 fw-bold text-success mt-2">Order Placed Successfully!</h2>
+            <p class="text-muted mb-0">Thank you for ordering from Dhayalan Appalam Company.</p>
+          </div>
+
+          <div id="order-receipt-details"></div>
+
+          <div class="d-flex flex-wrap justify-content-center gap-2 mt-4 no-print">
+            <button type="button" id="copy-order-summary-btn" class="btn-gold">
+              <i class="bi bi-clipboard-check"></i> Copy Summary
+            </button>
+            <button type="button" onclick="window.print()" class="btn-outline-brand">
+              <i class="bi bi-printer"></i> Print Receipt
+            </button>
+            <button type="button" id="place-another-order-btn" class="btn-brand">
+              Place Another Order
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Local Browser Order History -->
+      <section id="order-history" class="mt-5">
+        <div class="surface-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h4 fw-bold mb-1">Your Recent Orders (Saved in This Browser)</h2>
+              <p class="small text-muted mb-0">Orders you place in this browser appear below for quick reference.</p>
+            </div>
+            <a href="products.html" class="btn-outline-brand btn-sm">Order More <i class="bi bi-arrow-right"></i></a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="local-order-history-body">
+                <!-- Populated by js/order.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <img src="images/front.jpeg" alt="Dhayalan Appalam" class="navbar-brand-logo">
+            <h5 class="mb-0">Dhayalan Appalam</h5>
+          </div>
+          <p class="small mb-3">
+            Trusted traditional handmade appalam manufacturers in Madurai since 2015. Delivering crispy homemade taste with pure quality.
+          </p>
+          <a href="https://www.instagram.com/dhayalanappalam/" target="_blank" rel="noopener noreferrer" class="btn-insta btn-sm py-2 px-3 fs-6">
+            <i class="bi bi-instagram"></i> @dhayalanappalam
+          </a>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <h5>Quick Links</h5>
+          <a href="index.html" class="footer-link">Home</a>
+          <a href="about.html" class="footer-link">About Us</a>
+          <a href="products.html" class="footer-link">Products</a>
+          <a href="order.html" class="footer-link">Place Order</a>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <h5>Support &amp; Orders</h5>
+          <a href="contact.html" class="footer-link">Contact Us</a>
+          <a href="order.html#order-history" class="footer-link">Order History (Browser)</a>
+          <a href="products.html" class="footer-link">Wholesale Packs</a>
+        </div>
+        <div class="col-lg-3">
+          <h5>Contact Info</h5>
+          <p class="small mb-2"><i class="bi bi-geo-alt-fill text-warning me-2"></i>Madurai, Tamil Nadu</p>
+          <p class="small mb-2"><i class="bi bi-telephone-fill text-warning me-2"></i>+91 9876543210</p>
+          <p class="small mb-0"><i class="bi bi-envelope-fill text-warning me-2"></i>dhayalanappalam@gmail.com</p>
+        </div>
+      </div>
+      <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
+        <span>© 2026 Dhayalan Appalam Company. Madurai, Tamil Nadu.</span>
+        <span>Traditional Handmade Crispy Appalams</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/order.js"></script>
+</body>
+
+</html>

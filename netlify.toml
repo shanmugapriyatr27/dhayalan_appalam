@@ -1,0 +1,30 @@
+# Netlify Static Hosting Configuration for Dhayalan Appalam
+[build]
+  publish = "."
+
+# Clean separate Admin URL
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/"
+  to = "/admin.html"
+  status = 200
+
+# Legacy URL redirects
+[[redirects]]
+  from = "/home.html"
+  to = "/index.html"
+  status = 301
+
+[[redirects]]
+  from = "/order.php"
+  to = "/order.html"
+  status = 301
+
+[[redirects]]
+  from = "/admin.php"
+  to = "/admin.html"
+  status = 301

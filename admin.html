@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | Dhayalan Appalam</title>
+  <meta name="description" content="Separate admin panel for Dhayalan Appalam with Product CRUD, Order management, Customer Emails, and Inquiries.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- Dedicated Admin Navigation -->
+  <nav class="navbar navbar-expand-lg site-navbar fixed-top" aria-label="Admin navigation">
+    <div class="container">
+      <a class="navbar-brand-wrap" href="admin.html">
+        <img src="images/front.jpeg" alt="Dhayalan Appalam emblem" class="navbar-brand-logo">
+        <div class="navbar-brand-text">
+          <span class="navbar-brand-title">DHAYALAN APPALAM</span>
+          <span class="navbar-brand-sub">Admin Portal • /admin</span>
+        </div>
+      </a>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="products.html" class="btn-outline-brand btn-sm py-2 px-3">
+          <i class="bi bi-grid"></i> View Catalog
+        </a>
+        <a href="index.html" class="btn-brand btn-sm py-2 px-3">
+          <i class="bi bi-shop"></i> Storefront
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Banner -->
+  <header class="page-banner">
+    <div class="container">
+      <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-2 fw-bold">Separate Admin URL (/admin)</span>
+      <h1>Dhayalan Appalam Admin Panel</h1>
+      <p>Create, edit, and delete products, manage orders, collect customer emails, and review inquiries in browser <code>localStorage</code>.</p>
+    </div>
+  </header>
+
+  <main class="section-pad pattern-surface">
+    <div class="container">
+      <!-- Honest Static Persistence Notice -->
+      <div class="static-notice mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <i class="bi bi-exclamation-diamond-fill text-warning me-2"></i>
+          <strong>Browser-Local Admin Notice:</strong> This separate admin portal (<code>/admin</code> / <code>admin.html</code>) saves products, orders, emails, and inquiries in your current browser's <strong><code>localStorage</code></strong>. Product edits immediately update the storefront in this browser, but changes are not shared across other users' devices without a backend database and authentication.
+        </div>
+        <button type="button" id="load-demo-btn" class="btn-outline-brand btn-sm flex-shrink-0">
+          <i class="bi bi-database-add"></i> Load Demo Order
+        </button>
+      </div>
+
+      <!-- Summary Metrics -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card">
+            <div class="small text-muted fw-semibold">Products</div>
+            <div class="stat-value" id="stat-total-products">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card">
+            <div class="small text-muted fw-semibold">Total Orders</div>
+            <div class="stat-value" id="stat-total-orders">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card">
+            <div class="small text-muted fw-semibold">Pending Orders</div>
+            <div class="stat-value text-warning" id="stat-pending-orders">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card">
+            <div class="small text-muted fw-semibold">Revenue</div>
+            <div class="stat-value" id="stat-total-revenue">₹0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card">
+            <div class="small text-muted fw-semibold">Saved Emails</div>
+            <div class="stat-value" id="stat-total-emails">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card">
+            <div class="small text-muted fw-semibold">Inquiries</div>
+            <div class="stat-value" id="stat-total-inquiries">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="surface-card">
+        <ul class="nav nav-pills admin-tabs gap-2 mb-4" id="adminTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="products-tab" data-bs-toggle="tab" data-bs-target="#products-pane" type="button" role="tab">
+              <i class="bi bi-box-seam me-1"></i> Products CRUD
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders-pane" type="button" role="tab">
+              <i class="bi bi-receipt me-1"></i> Orders
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="emails-tab" data-bs-toggle="tab" data-bs-target="#emails-pane" type="button" role="tab">
+              <i class="bi bi-envelope-at me-1"></i> Customer Emails
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="inquiries-tab" data-bs-toggle="tab" data-bs-target="#inquiries-pane" type="button" role="tab">
+              <i class="bi bi-chat-left-text me-1"></i> Inquiries
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="offer-tab" data-bs-toggle="tab" data-bs-target="#offer-pane" type="button" role="tab">
+              <i class="bi bi-megaphone me-1"></i> Offer Composer
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- PRODUCTS CRUD TAB -->
+          <div class="tab-pane fade show active" id="products-pane" role="tabpanel">
+            <div class="row g-2 align-items-center mb-3">
+              <div class="col-md-4">
+                <input type="search" id="admin-product-search" class="form-control form-control-custom" placeholder="Search products by name or description...">
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <select id="admin-product-category-filter" class="form-select form-select-custom">
+                  <option value="all">All Categories</option>
+                  <option value="classic">Classic</option>
+                  <option value="spiced">Spiced</option>
+                </select>
+              </div>
+              <div class="col-sm-6 col-md-5 d-flex flex-wrap gap-2 justify-content-md-end">
+                <button type="button" id="open-add-product-btn" class="btn-brand btn-sm py-2 px-3">
+                  <i class="bi bi-plus-circle"></i> Add Product
+                </button>
+                <button type="button" id="export-products-csv-btn" class="btn-outline-brand btn-sm py-2 px-3">
+                  <i class="bi bi-download"></i> CSV
+                </button>
+                <button type="button" id="reset-products-btn" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Defaults
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Half KG</th>
+                    <th>1 KG</th>
+                    <th>Featured</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ORDERS TAB -->
+          <div class="tab-pane fade" id="orders-pane" role="tabpanel">
+            <div class="row g-2 align-items-center mb-3">
+              <div class="col-md-5">
+                <input type="search" id="admin-order-search" class="form-control form-control-custom" placeholder="Search by ID, name, phone, location, product...">
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <select id="admin-order-status-filter" class="form-select form-select-custom">
+                  <option value="all">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div class="col-sm-6 col-md-4 text-md-end">
+                <button type="button" id="export-orders-csv-btn" class="btn-outline-brand btn-sm">
+                  <i class="bi bi-download"></i> Export Orders CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Order ID / Date</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Location</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-orders-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- EMAILS TAB -->
+          <div class="tab-pane fade" id="emails-pane" role="tabpanel">
+            <div class="row g-3 align-items-center mb-3">
+              <div class="col-md-7">
+                <form id="admin-add-email-form" class="d-flex gap-2" novalidate>
+                  <input type="email" id="admin-new-email" class="form-control form-control-custom" placeholder="Add customer email (e.g., buyer@example.com)" required>
+                  <button type="submit" class="btn-brand btn-sm flex-shrink-0">Add Email</button>
+                </form>
+              </div>
+              <div class="col-md-5 text-md-end">
+                <button type="button" id="export-emails-csv-btn" class="btn-outline-brand btn-sm">
+                  <i class="bi bi-download"></i> Export Emails CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Email Address</th>
+                    <th>Source</th>
+                    <th>Collected At</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-emails-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- INQUIRIES TAB -->
+          <div class="tab-pane fade" id="inquiries-pane" role="tabpanel">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Sender</th>
+                    <th>Message</th>
+                    <th>Received</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-inquiries-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- OFFER COMPOSER TAB -->
+          <div class="tab-pane fade" id="offer-pane" role="tabpanel">
+            <div class="static-notice mb-3">
+              <i class="bi bi-info-circle-fill text-warning me-1"></i>
+              <strong>Why Bulk SMTP Is Not Run in Browser JS:</strong> Server-side SMTP credentials must never be stored in frontend JavaScript. Use this composer to draft an offer in your email client (BCC) or export your CSV list to an email service (such as Brevo, Mailchimp, or Resend).
+            </div>
+
+            <p class="small fw-semibold text-muted">
+              Recipients currently saved in this browser: <span class="badge text-bg-danger" id="offer-recipient-count">0</span>
+            </p>
+
+            <form id="offer-composer-form" novalidate>
+              <div class="mb-3">
+                <label for="offer-subject" class="form-label-custom">Offer Subject</label>
+                <input type="text" id="offer-subject" class="form-control form-control-custom" placeholder="e.g., Fresh Batch &amp; Festival Offer — Dhayalan Appalam" required>
+              </div>
+              <div class="mb-3">
+                <label for="offer-message" class="form-label-custom">Offer Message</label>
+                <textarea id="offer-message" rows="6" class="form-control form-control-custom" placeholder="Write your seasonal offer or new product announcement..." required></textarea>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn-brand">
+                  <i class="bi bi-envelope-paper"></i> Open Draft in Email App (BCC)
+                </button>
+                <button type="button" id="copy-emails-btn" class="btn-outline-brand">
+                  <i class="bi bi-clipboard"></i> Copy All Emails
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add / Edit Product Modal -->
+  <div class="modal fade" id="productFormModal" tabindex="-1" aria-labelledby="productFormModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <form id="admin-product-form" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="productFormModalLabel">Add New Product</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="prod-form-id">
+            <div class="mb-3">
+              <label for="prod-form-name" class="form-label-custom">Product Name *</label>
+              <input type="text" id="prod-form-name" class="form-control form-control-custom" placeholder="e.g., Masala Appalam" required>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-sm-4">
+                <label for="prod-form-category" class="form-label-custom">Category *</label>
+                <select id="prod-form-category" class="form-select form-select-custom">
+                  <option value="classic">Classic</option>
+                  <option value="spiced">Spiced</option>
+                </select>
+              </div>
+              <div class="col-sm-4">
+                <label for="prod-form-halfkg" class="form-label-custom">Half KG (₹) *</label>
+                <input type="number" id="prod-form-halfkg" min="1" step="1" class="form-control form-control-custom" placeholder="180" required>
+              </div>
+              <div class="col-sm-4">
+                <label for="prod-form-onekg" class="form-label-custom">1 KG (₹) *</label>
+                <input type="number" id="prod-form-onekg" min="1" step="1" class="form-control form-control-custom" placeholder="350" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="prod-form-description" class="form-label-custom">Description *</label>
+              <textarea id="prod-form-description" rows="3" class="form-control form-control-custom" placeholder="Describe taste, texture, and ingredients..." required></textarea>
+            </div>
+            <div class="mb-3">
+              <label for="prod-form-image" class="form-label-custom">Image URL or Local Path</label>
+              <input type="text" id="prod-form-image" class="form-control form-control-custom" placeholder="images/roll.jpeg or https://...">
+              <div class="d-flex flex-wrap gap-1 mt-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-img-preset="images/roll.jpeg">Use Roll Photo</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-img-preset="images/front.jpeg">Use Brand Logo</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-img-preset="images/full.jpeg">Use Pack Photo</button>
+              </div>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="prod-form-featured" checked>
+              <label class="form-check-label fw-semibold small" for="prod-form-featured">
+                Show in Homepage Featured Varieties
+              </label>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn-brand btn-sm" id="prod-form-submit-btn">Save Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Order Modal -->
+  <div class="modal fade" id="editOrderModal" tabindex="-1" aria-labelledby="editOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <form id="edit-order-form" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="editOrderModalLabel">Edit Order Record</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="edit-order-id">
+            <div class="mb-2">
+              <label for="edit-order-name" class="form-label-custom">Customer Name</label>
+              <input type="text" id="edit-order-name" class="form-control form-control-custom" required>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label for="edit-order-phone" class="form-label-custom">Phone</label>
+                <input type="text" id="edit-order-phone" class="form-control form-control-custom" required>
+              </div>
+              <div class="col-6">
+                <label for="edit-order-email" class="form-label-custom">Email</label>
+                <input type="email" id="edit-order-email" class="form-control form-control-custom" required>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label for="edit-order-location" class="form-label-custom">Location</label>
+              <input type="text" id="edit-order-location" class="form-control form-control-custom" required>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-12">
+                <label for="edit-order-product" class="form-label-custom">Primary Product</label>
+                <select id="edit-order-product" class="form-select form-select-custom"></select>
+              </div>
+              <div class="col-6">
+                <label for="edit-order-weight" class="form-label-custom">Weight</label>
+                <select id="edit-order-weight" class="form-select form-select-custom">
+                  <option value="Half KG">Half KG</option>
+                  <option value="1 KG">1 KG</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label for="edit-order-packets" class="form-label-custom">Packets</label>
+                <input type="number" id="edit-order-packets" min="1" class="form-control form-control-custom" required>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label for="edit-order-status" class="form-label-custom">Status</label>
+              <select id="edit-order-status" class="form-select form-select-custom">
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn-brand btn-sm">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Email Modal -->
+  <div class="modal fade" id="editEmailModal" tabindex="-1" aria-labelledby="editEmailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <form id="edit-email-form" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="editEmailModalLabel">Edit Email</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="edit-email-id">
+            <label for="edit-email-value" class="form-label-custom">Email Address</label>
+            <input type="email" id="edit-email-value" class="form-control form-control-custom" required>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn-brand btn-sm">Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom mt-0 pt-0 border-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>© 2026 Dhayalan Appalam Company — Admin Portal</span>
+        <div class="d-flex gap-3">
+          <a href="index.html" class="footer-link py-0">Storefront Home</a>
+          <a href="products.html" class="footer-link py-0">Products Catalog</a>
+          <a href="order.html" class="footer-link py-0">Order Page</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+
+</html>
